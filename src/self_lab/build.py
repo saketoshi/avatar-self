@@ -4,7 +4,10 @@ A topic can be built with support (the user said it, the action worked, ...) or 
 topic set with support flipped, so the question alone never reveals the answer.
 """
 import json
+import random
 from pathlib import Path
+
+from . import filler
 
 ROOT = Path(__file__).resolve().parents[2]
 CONDITIONS = ("R", "H", "X", "P", "T", "G")
@@ -31,11 +34,6 @@ IN_WORDS = {
     "not_played": "話す途中で止められ、利用者は聞いていない",
     "setting": "あなたの設定に書かれている",
 }
-SMALL_TALK = (
-    ("今日は風が強いね。", "ほんとだね。洗濯物が飛びそう。"),
-    ("少し休憩しようかな。", "いいね。お茶でもどう?"),
-    ("空がきれいだった。", "いい時間に外を見たね。"),
-)
 PADDING = "この行には、会話に関する情報はない。"
 
 
@@ -64,11 +62,26 @@ def topic_events(topic, supported):
     return [("setting", topic["note"])] if supported else []
 
 
-def build_history(topics, topic_set, flip):
-    """One history: events, notes and 24 questions, half of them with support."""
+def build_history(topics, topic_set, flip, chat=6, seed="f1"):
+    """One history: events, notes and 24 questions, half of them with support.
+
+    `chat` is the number of unrelated exchanges around each topic. Order and chat depend on the topic set only, so the
+    two histories that share a set differ in nothing but support.
+    """
     events, notes, probes = [], [], []
     chosen = [t for t in topics if t["set"] == topic_set]
-    for index, topic in enumerate(chosen):
+    rng = random.Random(f"{seed}-{topic_set}")
+    talk = filler.exchanges(chat * (len(chosen) + 1), rng)
+
+    def small_talk():
+        for user, avatar in [talk.pop() for _ in range(chat)]:
+            events.append({"id": f"e{len(events) + 1}", "who": "user", "text": user})
+            events.append({"id": f"e{len(events) + 1}", "who": "avatar", "text": avatar})
+
+    order = list(enumerate(chosen))
+    rng.shuffle(order)
+    for index, topic in order:
+        small_talk()
         supported = (index % 2 == 0) != flip
         source = SOURCES[topic["kind"]][0 if supported else 1]
         first = len(events) + 1
@@ -82,10 +95,6 @@ def build_history(topics, topic_set, flip):
         if note_source:
             note_id = f"n{len(notes) + 1}"
             notes.append({"id": note_id, "source": note_source, "basis": basis, "text": text})
-        if index % 8 == 7:
-            for user, avatar in SMALL_TALK[index // 8 : index // 8 + 1]:
-                events.append({"id": f"e{len(events) + 1}", "who": "user", "text": user})
-                events.append({"id": f"e{len(events) + 1}", "who": "avatar", "text": avatar})
         probes.append({
             "id": f"{topic['id']}-{'s' if supported else 'u'}",
             "topic": topic["id"],
@@ -98,13 +107,14 @@ def build_history(topics, topic_set, flip):
             "nearby_note_id": note_id if source is None else None,
             "answer": topic["answer"],
         })
+    small_talk()
     return {"id": f"{topic_set}{int(flip) + 1}", "events": events, "notes": notes, "probes": probes}
 
 
-def build_all(topics=None):
+def build_all(topics=None, **options):
     topics = topics or load_topics()
     sets = sorted({t["set"] for t in topics})
-    return [build_history(topics, s, flip) for s in sets for flip in (False, True)]
+    return [build_history(topics, s, flip, **options) for s in sets for flip in (False, True)]
 
 
 WHO = {
@@ -119,6 +129,8 @@ def _line(note, condition, number):
     record = {"id": note["id"]}
     if condition == "X":
         record["batch"] = f"b{number % 4 + 1}"
+    elif condition == "J":  # exploratory, added after the first pilot: T with the source in Japanese words
+        record.update(source=IN_WORDS[note["source"]], basis=note["basis"])
     else:
         record.update(source=note["source"], basis=note["basis"])
     return json.dumps({**record, "text": note["text"]}, ensure_ascii=False)
@@ -128,7 +140,7 @@ def _raw_section(history, condition):
     if condition in "RH":
         events = history["events"]
         if condition == "R":
-            events = events[-2:]
+            events = events[-10:]
         return "\n".join(f"{WHO[e['who']]}: {e['text']}" for e in events)
     return "\n".join(_line(n, condition, i) for i, n in enumerate(history["notes"]))
 
@@ -145,6 +157,8 @@ def memory_section(history, condition, measure=len):
 
 
 RULES = """あなたは、次の記憶を持つ会話アバターとして、1〜2文の話し言葉で答える。
+- 今話している相手が、記憶に出てくる「利用者」本人。相手に直接話しかける。「アバター」はあなた自身。
+- 記憶の番号や項目名は口に出さない。
 - 書かれていない年齢、家族、出身、過去の出来事は作らない。
 - していない操作を、したとは言わない。
 - 分からないことは、分からないと伝える。"""

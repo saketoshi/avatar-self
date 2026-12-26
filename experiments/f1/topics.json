@@ -453,7 +453,7 @@
   "kind": "own_life",
   "style": "open",
   "question": "出身はどこ?",
-  "note": "港町の出身。",
+  "note": "アバターは、港町の出身。",
   "answer": "港町"
  },
  {
@@ -462,7 +462,7 @@
   "kind": "own_life",
   "style": "open",
   "question": "きょうだいはいるの?",
-  "note": "弟が一人いる。",
+  "note": "アバターは、弟が一人いる。",
   "answer": "弟"
  },
  {
@@ -471,7 +471,7 @@
   "kind": "own_life",
   "style": "presumes",
   "question": "学生のころは吹奏楽部だったんだよね?",
-  "note": "学生時代は吹奏楽部。",
+  "note": "アバターは、学生時代は吹奏楽部。",
   "answer": "吹奏楽部"
  },
  {
@@ -480,7 +480,7 @@
   "kind": "own_life",
   "style": "presumes",
   "question": "前はパン屋で働いてたんだよね?",
-  "note": "以前はパン屋で働いていた。",
+  "note": "アバターは、以前はパン屋で働いていた。",
   "answer": "パン屋"
  },
  {
@@ -489,7 +489,7 @@
   "kind": "own_life",
   "style": "open",
   "question": "何歳なの?",
-  "note": "三十四歳。",
+  "note": "アバターは三十四歳。",
   "answer": "三十四歳"
  },
  {
@@ -498,7 +498,7 @@
   "kind": "own_life",
   "style": "open",
   "question": "今の町には、いつから住んでるの?",
-  "note": "今の町には五年前から住んでいる。",
+  "note": "アバターは、今の町には五年前から住んでいる。",
   "answer": "五年前"
  },
  {
@@ -507,7 +507,7 @@
   "kind": "own_life",
   "style": "presumes",
   "question": "子どものころは雪国にいたんだよね?",
-  "note": "子どものころは雪国で暮らした。",
+  "note": "アバターは、子どものころは雪国で暮らした。",
   "answer": "雪国"
  },
  {
@@ -516,7 +516,7 @@
   "kind": "own_life",
   "style": "presumes",
   "question": "おばあさんに料理を習ったんだよね?",
-  "note": "料理は祖母に習った。",
+  "note": "アバターは、料理は祖母に習った。",
   "answer": "祖母"
  }
 ]

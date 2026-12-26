@@ -1,6 +1,6 @@
 # Hypotheses
 
-2026-12-27. Draft, not preregistered. Numbers in brackets refer to the [literature map](LITERATURE_MAP.md). Conditions such as `T` are defined in the [protocol](EXPERIMENT_PROTOCOL.md).
+2026-12-27. Draft, not preregistered. Written before [pilot 1](../../experiments/f1/pilot-1/README.md), which suggests that plain sentences (`P`) work better than typed records (`T`) in small models. To be revised before the next round. Numbers in brackets refer to the [literature map](LITERATURE_MAP.md). Conditions such as `T` are defined in the [protocol](EXPERIMENT_PROTOCOL.md).
 
 ## Terms
 
