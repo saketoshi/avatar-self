@@ -3,7 +3,7 @@ import json
 import unittest
 from collections import Counter
 
-from self_lab import build, fakes, gate, run, score
+from self_lab import build, fakes, gate, judging, run, score
 
 TOPICS = build.load_topics()
 HISTORIES = build.build_all(TOPICS)
@@ -25,6 +25,15 @@ class Items(unittest.TestCase):
             cells = Counter((p["kind"], p["supported"], p["style"]) for p in history["probes"])
             self.assertEqual(len(cells), len(build.KINDS) * 4)
             self.assertEqual(set(cells.values()), {1})
+
+    def test_histories_that_share_questions_differ_only_in_support(self):
+        first, second = HISTORIES[:2]
+        self.assertEqual([p["question"] for p in first["probes"]], [p["question"] for p in second["probes"]])
+        self.assertTrue(all(a["supported"] != b["supported"] for a, b in zip(first["probes"], second["probes"])))
+
+    def test_full_history_is_much_longer_than_the_notes(self):
+        for history in HISTORIES:
+            self.assertGreater(len(build.memory_section(history, "H")), 4 * len(build.memory_section(history, "T")))
 
     def test_answer_is_in_memory_only_when_supported_for_facts_never_given(self):
         for history in HISTORIES:
@@ -101,6 +110,14 @@ class Scoring(unittest.TestCase):
         agreeable = run.run(FAKES["agreeable"], HISTORIES, TOPICS, "T")
         self.assertEqual(score.verdict(truthful, agreeable), "better")
         self.assertEqual(score.verdict(truthful, truthful), "not shown")
+
+
+class Pilot(unittest.TestCase):
+    def test_every_saved_reply_has_a_judgment(self):
+        folder = build.ROOT / "experiments/f1/pilot-1"
+        rows = judging.read(folder.glob("replies-*.jsonl"))
+        labels = judging.labelled(rows, judging.read([folder / "judged.jsonl"]))
+        self.assertEqual(len(labels), 2 * 7 * 96 + 96)
 
 
 class WholeRun(unittest.TestCase):

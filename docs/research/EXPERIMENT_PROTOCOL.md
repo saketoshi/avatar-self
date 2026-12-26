@@ -1,6 +1,6 @@
 # Experiment F1: does knowing the source reduce made-up claims?
 
-2026-12-27. Draft for review, not preregistered. Only a [dry run with scripted fake models](../../experiments/f1/README.md) has been done; no real model has been tested. Synthetic people only, no external actions. Paid model calls require the owner's approval first.
+2026-12-27. Draft for review, not preregistered. A [dry run](../../experiments/f1/README.md) and a small [exploratory pilot](../../experiments/f1/pilot-1/README.md) have been done. Synthetic people only, no external actions. Paid model calls require the owner's approval first.
 
 ## 1. Conditions
 
@@ -98,7 +98,7 @@ To show that a rate is *low*, not only lower, the bound matters. If replies were
 ## 5. Steps
 
 1. **Dry run, free. Done 2026-12-27.** Four histories and scripted fake models. The scorer ranks them properly and does not let "I don't know" win. A person has not checked the items yet.
-2. **Pilot.** 12 histories, 1,728 replies, one model. A small local model avoids fees. Histories must be much longer than the notes; in the dry run they were shorter, so `H` was not really tested. Measures spread, agreement, and whether `R` and `H` make enough errors to study. If `H` makes almost none, use longer histories or stop.
+2. **Pilot.** 12 histories, 1,728 replies, one model. A small local model avoids fees. A smaller exploratory round (4 histories, two models) was done on 2026-12-27. It suggests making `P` the main candidate and testing the check on `P`. The conditions above will be revised before the next round. Measures spread, agreement, and whether `R` and `H` make enough errors to study. If `H` makes almost none, use longer histories or stop.
 3. **Freeze.** Record items, prompts, model versions, thresholds, analysis code and sample size before the main run.
 4. **Main run.** All conditions in random order. No changes to prompts.
 5. **Report.** Publish items, replies, scores and failures, including results against us.
@@ -122,15 +122,15 @@ To show that a rate is *low*, not only lower, the bound matters. If replies were
 
 ## 7. What other parts must supply
 
-These are requests, not agreed contracts. The memory format belongs to avatar-genome and the execution log to avatar-runtime.
+The Genome side is described in [its contract draft](https://github.com/saketoshi/avatar-genome/blob/main/docs/research/CONTRACT_DRAFT.md). The memory format belongs to avatar-genome and the execution log to avatar-runtime.
 
-| Need | Current state | Request |
-|---|---|---|
-| Source of a note | Genome draft-0 has `observed`, `self_report`, `setting`, `inferred`, `assumed`, `simulated`, `unknown` | Clarify which one means "the user said it" |
-| Who said it | Runtime's journal separates owner, other agent, model and environment | Carry this into memory notes |
-| Action result | Genome outcomes have `done`, `left`, `failed`, `denied`, `cancelled` | Enough for F1 |
-| Uncertain result | Runtime has `effect.uncertain`; Genome outcomes have no equal | Decide how it appears in memory |
-| What was actually heard | No field found in the Genome draft or the Runtime journal event list | Record the played range of each utterance |
+| Need | Status on 2026-12-27 |
+|---|---|
+| "The user said it" | Agreed. Genome adds source `stated`, with the person in `speaker` |
+| Who said it | Agreed. `speaker` in Genome; Runtime's journal already separates owner, other agent, model and environment |
+| Action result | Genome outcomes have `done`, `left`, `failed`, `denied`, `cancelled` |
+| Uncertain result | Agreed. Outcome `unknown`, remembered as "tried, result unknown" and learned as neither success nor failure |
+| What was actually heard | avatar-forge returns the heard range of each utterance ([PR 23](https://github.com/saketoshi/avatar-forge/pull/23)); positions inside a sentence are estimates. Agreed: Runtime passes it on, and memory keeps only the heard part |
 
 A self-record never grants permission. It cannot raise limits, bypass a stop, or turn a guess into a fact.
 
